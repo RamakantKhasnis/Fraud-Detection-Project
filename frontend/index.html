@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Fraud Detection Frontend</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f4f4;
+            padding: 40px;
+        }
+        .container {
+            max-width: 500px;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            margin: auto;
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+        }
+        button {
+            width: 100%;
+            padding: 10px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        #result {
+            margin-top: 15px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Fraud Detection Input</h2>
+        <p>Enter 10 features (f0 to f9):</p>
+        <div id="inputs"></div>
+        <button onclick="predict()">Predict</button>
+        <div id="result"></div>
+    </div>
+
+    <script>
+        const inputDiv = document.getElementById("inputs");
+        for (let i = 0; i < 10; i++) {
+            inputDiv.innerHTML += `<input type='number' id='f${i}' placeholder='Feature f${i}' />`;
+        }
+
+        async function predict() {
+            let data = {};
+            for (let i = 0; i < 10; i++) {
+                data[`f${i}`] = parseFloat(document.getElementById(`f${i}`).value || 0);
+            }
+
+            const res = await fetch("http://127.0.0.1:5001/predict", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(data)
+            });
+
+            const json = await res.json();
+            document.getElementById("result").innerText =
+                "Prediction: " + (json.prediction === 1 ? "Fraud" : "Not Fraud");
+        }
+    </script>
+</body>
+</html>
